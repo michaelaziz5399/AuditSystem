@@ -1,40 +1,51 @@
 ﻿using AuditServer.DataBase.Enums;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AuditServer.DataBase.Entities
 {
+    // ==========================================
+    // 1. جدول الزيارات والمخالفات الميدانية
+    // ==========================================
+    /// <summary>
+    /// يختص بتسجيل مخالفات العملاء والميدان (أقساط متأخرة، موظفين، سماسرة، ومبالغ مالية)
+    /// </summary>
     public class AuditFinding
     {
         [Key]
         public int Id { get; set; }
 
-        // ربط المخالفة بالمهمة مباشرة (إجباري لجميع أنواع المهام)
+        [Required]
         public int MissionId { get; set; }
         public AuditMission Mission { get; set; } = null!;
 
-        public int? MissionClientSampleId { get; set; }
-        public MissionClientSample? MissionClientSample { get; set; }
+        [Required]
+        public int MissionClientSampleId { get; set; } // العميل محل الفحص الميداني
+        public MissionClientSample MissionClientSample { get; set; } = null!;
 
-        // نوع المحور الرئيسي
-        public FindingCategory Category { get; set; } // FieldVisit, Financial, Documentary
-
-        // قيم الـ Enums القابلة للإلغاء (حسب النوع المختار)
-        public FieldVisitViolation? FieldViolation { get; set; }
-        public FinancialViolation? FinancialViolation { get; set; }
-        public DocumentaryViolation? DocumentaryViolation { get; set; }
-
-        // التعليق الخاص بالمخالفة المحددة
-        public string? Comment { get; set; }
+        public int? BrokerId { get; set; } // السمسار المرتبط بالمخالفة (إن وجد)
+        public Broker? Broker { get; set; }
 
         public FindingSeverity Severity { get; set; } = FindingSeverity.Medium;
         public FindingStatus Status { get; set; } = FindingStatus.Draft;
 
-        [Required]
-        public string CreatedByAuditorId { get; set; } = string.Empty;
-        public ApplicationUser CreatedByAuditor { get; set; } = null!;
-    
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public int? OperationsOfficerId { get; set; } // أخصائي الحالة الأساسي المرتبط بالعميل
+        public BranchOperationsOfficer? OperationsOfficer { get; set; }
 
-        public ICollection<AuditAttachment> Attachments { get; set; } = new List<AuditAttachment>();
+        public int? AlternativeOperationsOfficerId { get; set; } // موظف بديل لو تم تحويل المخالفة عليه
+        public BranchOperationsOfficer? AlternativeOperationsOfficer { get; set; }
+
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal FinancialImpact { get; set; } = 0; // الأثر المالي أو المبلغ المستحق
+
+        [MaxLength(1000)]
+        public string? Comment { get; set; } // تعليق المراجع الميداني
+
+        [Required]
+        public string CreatedByAuditorId { get; set; } = string.Empty; // المراجع الميداني الذي قام بالزيارة
+        public ApplicationUser CreatedByAuditor { get; set; } = null!;
+
+        public ICollection<AuditFindingViolation> FindingViolations { get; set; } = new HashSet<AuditFindingViolation>();
+        public ICollection<AuditAttachment> Attachments { get; set; } = new HashSet<AuditAttachment>();
     }
 }

@@ -24,8 +24,11 @@ namespace AuditServer.DataBase.DBContext
         public DbSet<AuditAttachment> AuditAttachments => Set<AuditAttachment>();
         public DbSet<AuditorDelegation> AuditorDelegations => Set<AuditorDelegation>();
         public DbSet<DailyAttendance> DailyAttendances => Set<DailyAttendance>();
-        public DbSet<AttendanceLocationLog> AttendanceLocationLogs => Set<AttendanceLocationLog>();
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+        public DbSet<TreasuryAudit> TreasuryAudits => Set<TreasuryAudit>();
+        public DbSet<DocumentaryAudit> DocumentaryAudits => Set<DocumentaryAudit>();
+        public DbSet<AdministrativeChecklistItem> AdministrativeChecklistItems => Set<AdministrativeChecklistItem>();
+        public DbSet<MissionAdministrativeAudit> MissionAdministrativeAudits => Set<MissionAdministrativeAudit>();
         #endregion
 
         #region OnModelCreating
@@ -103,36 +106,74 @@ namespace AuditServer.DataBase.DBContext
             });
 
             // =========================================================================
-            // 5. Regional Directive & Audit Mission
+            // 5. Regional Directive
             // =========================================================================
             builder.Entity<RegionalDirective>(entity =>
             {
+                entity.HasKey(rd => rd.Id);
+
+                entity.Property(rd => rd.Title)
+                      .IsRequired()
+                      .HasMaxLength(200);
+
+                entity.Property(rd => rd.Description)
+                      .IsRequired();
+
+                entity.Property(rd => rd.Status)
+                      .HasConversion<int>();
+
                 entity.HasOne(rd => rd.Region)
                       .WithMany(r => r.RegionalDirectives)
                       .HasForeignKey(rd => rd.RegionId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.Property(rd => rd.Status).HasConversion<int>();
+                entity.HasOne(rd => rd.RegionalManager)
+                      .WithMany()
+                      .HasForeignKey(rd => rd.RegionalManagerId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasIndex(rd => new { rd.RegionId, rd.Status });
+                entity.HasIndex(rd => rd.RegionalManagerId);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_RegionalDirective_DateRange",
+                    "[EndDate] >= [StartDate]"));
             });
 
+            // =========================================================================
+            // 6. إعدادات جدول AuditMission
+            // =========================================================================
             builder.Entity<AuditMission>(entity =>
             {
+                entity.HasKey(m => m.Id);
+
                 entity.HasOne(m => m.Branch)
                       .WithMany(b => b.AuditMissions)
                       .HasForeignKey(m => m.BranchId)
                       .OnDelete(DeleteBehavior.Restrict);
 
+                // ربط صريح ومباشر مع RegionalDirective
                 entity.HasOne(m => m.RegionalDirective)
                       .WithMany(rd => rd.Missions)
                       .HasForeignKey(m => m.RegionalDirectiveId)
-                      .OnDelete(DeleteBehavior.SetNull);
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasMany(m => m.Findings)
+                      .WithOne(f => f.Mission)
+                      .HasForeignKey(f => f.MissionId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasMany<AuditAttachment>()
+                      .WithOne(a => a.Mission)
+                      .HasForeignKey(a => a.MissionId)
+                      .OnDelete(DeleteBehavior.Cascade);
 
                 entity.Property(m => m.Type).HasConversion<int>();
                 entity.Property(m => m.Status).HasConversion<int>();
+                entity.HasIndex(m => new { m.RegionalDirectiveId, m.Status });
             });
-
             // =========================================================================
-            // 6. Join Tables (MissionAuditor & MissionOfficerAssignment)
+            // 7. Join Tables (MissionAuditor & MissionOfficerAssignment)
             // =========================================================================
             builder.Entity<MissionAuditor>(entity =>
             {
@@ -168,7 +209,7 @@ namespace AuditServer.DataBase.DBContext
             });
 
             // =========================================================================
-            // 7. MissionClientSample
+            // 8. MissionClientSample
             // =========================================================================
             builder.Entity<MissionClientSample>(entity =>
             {
@@ -193,49 +234,138 @@ namespace AuditServer.DataBase.DBContext
             });
 
             // =========================================================================
-            // 8. AuditFinding & AuditAttachment (دعم مهام الخزينة والعملاء)
+            // 9. إعدادات جدول AuditFinding
             // =========================================================================
             builder.Entity<AuditFinding>(entity =>
             {
-                // ربط إجباري بالمهمة مباشرة (لجميع أنواع المهام بما فيها الخزينة)
-                entity.HasOne(af => af.Mission)
-                      .WithMany()
-                      .HasForeignKey(af => af.MissionId)
-                      .OnDelete(DeleteBehavior.Cascade);
+                entity.HasKey(f => f.Id);
 
-                // ربط اختياري بعينة العميل (يكون null في حالة جرد الخزينة)
-                entity.HasOne(af => af.MissionClientSample)
+                // ربط المخالفة بالعميل في العينة
+                entity.HasOne(f => f.MissionClientSample)
                       .WithMany(mcs => mcs.Findings)
-                      .HasForeignKey(af => af.MissionClientSampleId)
-                      .OnDelete(DeleteBehavior.Restrict); // Restrict لتجنب الـ Multiple Cascade Paths
-
-                entity.HasOne(af => af.CreatedByAuditor)
-                      .WithMany(u => u.CreatedFindings)
-                      .HasForeignKey(af => af.CreatedByAuditorId)
+                      .HasForeignKey(f => f.MissionClientSampleId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                // Enums Conversions
-                entity.Property(af => af.Category).HasConversion<int>();
-                entity.Property(af => af.FieldViolation).HasConversion<int>();
-                entity.Property(af => af.FinancialViolation).HasConversion<int>();
-                entity.Property(af => af.DocumentaryViolation).HasConversion<int>();
-                entity.Property(af => af.Severity).HasConversion<int>();
-                entity.Property(af => af.Status).HasConversion<int>();
-            });
+                // السمسار (اختياري)
+                entity.HasOne(f => f.Broker)
+                      .WithMany(b => b.Findings)
+                      .HasForeignKey(f => f.BrokerId)
+                      .OnDelete(DeleteBehavior.SetNull);
 
-            builder.Entity<AuditAttachment>(entity =>
-            {
-                entity.HasOne(a => a.AuditFinding)
-                      .WithMany(af => af.Attachments)
+                // أخصائي الحالة الأساسي (اختياري)
+                entity.HasOne(f => f.OperationsOfficer)
+                      .WithMany()
+                      .HasForeignKey(f => f.OperationsOfficerId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // موظف العمليات البديل (اختياري)
+                entity.HasOne(f => f.AlternativeOperationsOfficer)
+                      .WithMany()
+                      .HasForeignKey(f => f.AlternativeOperationsOfficerId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // المراجع الذي قام بالإنشاء
+                entity.HasOne(f => f.CreatedByAuditor)
+                      .WithMany()
+                      .HasForeignKey(f => f.CreatedByAuditorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // العلاقة مع المرفقات الخاصة بالمخالفة (Restrict لتفادي مسارات الحذف المزدوجة)
+                entity.HasMany(f => f.Attachments)
+                      .WithOne(a => a.AuditFinding)
                       .HasForeignKey(a => a.AuditFindingId)
-                      .OnDelete(DeleteBehavior.Cascade);
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(f => f.Severity).HasConversion<int>();
+                entity.Property(f => f.Status).HasConversion<int>();
             });
 
             // =========================================================================
-            // 9. AuditorDelegation
+            // 10. إعدادات جدول AuditFindingViolation (جدول الوسيط بين المخالفة وأنواعها)
+            // =========================================================================
+            builder.Entity<AuditFindingViolation>(entity =>
+            {
+                // 👈 تعريف المفتاح المركب (Composite Primary Key) للجدول الوسيط
+                entity.HasKey(fav => new { fav.AuditFindingId, fav.ViolationId });
+
+                // العلاقة مع جدول AuditFinding
+                entity.HasOne(fav => fav.AuditFinding)
+                      .WithMany(f => f.FindingViolations)
+                      .HasForeignKey(fav => fav.AuditFindingId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                // العلاقة مع جدول Violation
+                entity.HasOne(fav => fav.Violation)
+                      .WithMany(v => v.FindingViolations)
+                      .HasForeignKey(fav => fav.ViolationId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // =========================================================================
+            // 11. إعدادات جدول AuditAttachment
+            // =========================================================================
+            builder.Entity<AuditAttachment>(entity =>
+            {
+                entity.HasKey(a => a.Id);
+
+                // العلاقة الإجبارية مع المهمة
+                entity.HasOne(a => a.Mission)
+                      .WithMany()
+                      .HasForeignKey(a => a.MissionId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                // العلاقة الاختيارية مع المخالفة الميدانية
+                entity.HasOne(a => a.AuditFinding)
+                      .WithMany(f => f.Attachments)
+                      .HasForeignKey(a => a.AuditFindingId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // المستخدم الذي قام بالرفع
+                entity.HasOne(a => a.UploadedByUser)
+                      .WithMany()
+                      .HasForeignKey(a => a.UploadedByUserId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // =========================================================================
+            // 12. إعدادات جدول DocumentaryAudit (الفحص المستندي)
+            // =========================================================================
+            builder.Entity<DocumentaryAudit>(entity =>
+            {
+                entity.HasKey(d => d.Id);
+
+                // 👈 إنشاء Unique Index مركب (ممنوع تكرار نفس العميل في نفس المهمة)
+                entity.HasIndex(d => new { d.MissionId, d.MissionClientSampleId })
+                      .IsUnique();
+
+                // العلاقات
+                entity.HasOne(d => d.Mission)
+                      .WithMany() // أو WithMany(m => m.DocumentaryAudits) لو ضفتها في AuditMission
+                      .HasForeignKey(d => d.MissionId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(d => d.MissionClientSample)
+                      .WithMany()
+                      .HasForeignKey(d => d.MissionClientSampleId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(d => d.CreatedByAuditor)
+                      .WithMany()
+                      .HasForeignKey(d => d.CreatedByAuditorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // =========================================================================
+            // 13. AuditorDelegation
             // =========================================================================
             builder.Entity<AuditorDelegation>(entity =>
             {
+                entity.HasKey(d => d.Id);
+
+                entity.Property(d => d.Reason)
+                      .IsRequired()
+                      .HasMaxLength(500);
+
                 entity.HasOne(d => d.Delegator)
                       .WithMany(u => u.DelegationsGiven)
                       .HasForeignKey(d => d.DelegatorId)
@@ -246,46 +376,115 @@ namespace AuditServer.DataBase.DBContext
                       .HasForeignKey(d => d.DelegateeId)
                       .OnDelete(DeleteBehavior.Restrict);
 
+                entity.HasOne(d => d.TargetRegion)
+                      .WithMany()
+                      .HasForeignKey(d => d.TargetRegionId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
                 entity.Property(d => d.Status).HasConversion<int>();
+
+                entity.HasIndex(d => new { d.DelegateeId, d.TargetRegionId, d.StartDate, d.EndDate });
+                entity.HasIndex(d => new { d.Status, d.StartDate, d.EndDate });
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_AuditorDelegation_DateRange",
+                    "[EndDate] >= [StartDate]"));
             });
 
             // =========================================================================
-            // 10. Attendance & Tracking Logs
+            // 14. Daily Attendance (Branch-based Check-in / Permission only)
             // =========================================================================
             builder.Entity<DailyAttendance>(entity =>
             {
-                entity.HasIndex(da => new { da.AuditorId, da.AttendanceDate });
+                entity.HasKey(da => da.Id);
+
+                // منع تكرار نفس النوع (حضور أو إذن) لنفس المراجع في نفس اليوم
+                entity.HasIndex(da => new { da.AuditorId, da.AttendanceDate, da.Type })
+                      .IsUnique();
+
+                entity.HasIndex(da => new { da.BranchId, da.AttendanceDate });
+
+                entity.Property(da => da.Type).HasConversion<int>();
 
                 entity.HasOne(da => da.Auditor)
                       .WithMany(u => u.Attendances)
                       .HasForeignKey(da => da.AuditorId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(da => da.Mission)
+                entity.HasOne(da => da.Branch)
                       .WithMany()
-                      .HasForeignKey(da => da.MissionId)
+                      .HasForeignKey(da => da.BranchId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.Property(da => da.CheckInLatitude).HasPrecision(18, 8);
-                entity.Property(da => da.CheckInLongitude).HasPrecision(18, 8);
-            });
-
-            builder.Entity<AttendanceLocationLog>(entity =>
-            {
-                entity.HasOne(log => log.DailyAttendance)
-                      .WithMany(da => da.LocationLogs)
-                      .HasForeignKey(log => log.DailyAttendanceId)
-                      .OnDelete(DeleteBehavior.Cascade);
-
-                entity.Property(log => log.Latitude).HasPrecision(18, 8);
-                entity.Property(log => log.Longitude).HasPrecision(18, 8);
+                entity.Property(da => da.Latitude).HasPrecision(18, 8);
+                entity.Property(da => da.Longitude).HasPrecision(18, 8);
             });
 
             // =========================================================================
-            // 11.UserRegion (Many-to-Many Relationship)
+            // 15.UserRegion (Many-to-Many Relationship)
             // =========================================================================
             builder.Entity<UserRegion>()
                 .HasKey(ur => new { ur.UserId, ur.RegionId });
+            // =========================================================================
+            // 16. إعدادات جدول TreasuryAudit (جرد الخزينة)
+            // =========================================================================
+            builder.Entity<TreasuryAudit>(entity =>
+            {
+                entity.HasKey(t => t.Id);
+
+                // العلاقة مع المهمة (لو المهمة اتمسحت، الجرد يتحذف معاها)
+                entity.HasOne(t => t.Mission)
+                      .WithMany() // أو WithMany(m => m.TreasuryAudits) لو ضفتها في AuditMission
+                      .HasForeignKey(t => t.MissionId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                // المراجع المسؤول عن الجرد
+                entity.HasOne(t => t.CreatedByAuditor)
+                      .WithMany()
+                      .HasForeignKey(t => t.CreatedByAuditorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // =========================================================================
+            // 17. إعدادات جدول MissionAdministrativeAudit (الفحص الإداري للفرع)
+            // =========================================================================
+            builder.Entity<MissionAdministrativeAudit>(entity =>
+            {
+                entity.HasKey(ma => ma.Id);
+
+                // 👈 منع تكرار نفس بند الـ Checklist لنفس المهمة مرتين (Unique Index مركب)
+                entity.HasIndex(ma => new { ma.MissionId, ma.ChecklistItemId }).IsUnique();
+
+                // العلاقة مع المهمة
+                entity.HasOne(ma => ma.Mission)
+                      .WithMany() // أو WithMany(m => m.AdministrativeAudits)
+                      .HasForeignKey(ma => ma.MissionId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                // العلاقة مع بند الـ Checklist الثابت
+                entity.HasOne(ma => ma.ChecklistItem)
+                      .WithMany()
+                      .HasForeignKey(ma => ma.ChecklistItemId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                // المراجع الإداري المسؤول
+                entity.HasOne(ma => ma.CreatedByAuditor)
+                      .WithMany()
+                      .HasForeignKey(ma => ma.CreatedByAuditorId)
+                      .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // =========================================================================
+            // 18. إعدادات جدول AdministrativeChecklistItem (البنود الثابتة للإداري)
+            // =========================================================================
+            builder.Entity<AdministrativeChecklistItem>(entity =>
+            {
+                entity.HasKey(aci => aci.Id);
+
+                // تأكيد أن اسم البند والإدارة إجباريين ومحدودين بطول معين
+                entity.Property(aci => aci.Department).IsRequired().HasMaxLength(100);
+                entity.Property(aci => aci.ItemName).IsRequired().HasMaxLength(250);
+            });
         }
         #endregion
     }

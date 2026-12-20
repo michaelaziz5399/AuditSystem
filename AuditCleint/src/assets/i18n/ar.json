@@ -1,0 +1,68 @@
+{
+  "system": {
+    "title": "نظام التدقيق",
+    "proBadge": "احترافي",
+    "subtitle": "نظام التدقيق والمبيعات",
+    "protectedFooter": "محمي بواسطة بوابة التدقيق والمصادقة الموحدة"
+  },
+  "auth": {
+    "welcomeGreeting": "أهلاً،",
+    "defaultUser": "ميكي",
+    "defaultRole": "مدير النظام",
+    "online": "متصل",
+    "sessionActive": "جلسة عمل نشطة وموثقة",
+    "welcomeBack": "أهلاً بك مجدداً،",
+    "welcomeDescription": "تم تسجيل دخولك بنجاح في وحدة التدقيق وإدارة النظام. جميع العمليات وسجلات الحركات المالية والمخزون يتم مراقبتها وتشفيرها في السجل الثابت.",
+    "authStatus": "حالة المصادقة والصلاحية",
+    "jwtLabel": "رمز JWT:"
+  },
+  "nav": {
+    "mainMenu": "القائمة الرئيسية",
+    "dashboard": "الرئيسية",
+    "dashboardSub": "Dashboard",
+    "invoices": "الفواتير",
+    "invoicesSub": "Invoices / Sales",
+    "products": "المنتجات",
+    "productsSub": "Products / Inventory",
+    "reports": "التقارير",
+    "reportsSub": "Reports",
+    "settings": "الإعدادات",
+    "settingsSub": "Settings"
+  },
+  "theme": {
+    "darkMode": "الوضع الليلي",
+    "lightMode": "الوضع النهاري",
+    "logout": "تسجيل الخروج",
+    "logoutEn": "Logout"
+  },
+  "language": {
+    "switchBadge": "EN",
+    "current": "العربية"
+  },
+  "dashboard": {
+    "overview": "نظرة عامة",
+    "liveFeed": "بث حي ومباشر",
+    "serverStatus": "حالة الخادم",
+    "serverOnline": "متصل (Online)",
+    "serverAddress": "localhost:7206",
+    "totalAuditLogs": "إجمالي سجلات التدقيق",
+    "totalLogsValue": "128,490",
+    "totalLogsSub": "سجل مشفر غير قابل للتعديل",
+    "complianceRating": "مستوى الامتثال الأمني",
+    "complianceValue": "99.98%",
+    "complianceSub": "معايير SOC 2 / ISO 27001",
+    "securityPolicy": "سياسة الأمان",
+    "policyValue": "صلاحيات مشددة (RBAC)",
+    "policySub": "توثيق نشط عبر JWT",
+    "recentActivityTitle": "سجل العمليات والنشاطات الأخيرة",
+    "recentActivitySub": "متابعة فورية للحركات وسجلات الوصول عبر النظام",
+    "table": {
+      "eventId": "رقم الحدث",
+      "action": "العملية",
+      "module": "الوحدة",
+      "actor": "المستخدم",
+      "time": "الوقت",
+      "status": "الحالة"
+    }
+  }
+}

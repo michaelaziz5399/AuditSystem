@@ -19,6 +19,7 @@ namespace AuditServer.Mapper
 
             // 2. من ApplicationUser إلى UserListDto (للقوائم الخفيفة)
             CreateMap<ApplicationUser, UserListDto>()
+                .ForMember(dest => dest.Kpi, opt => opt.MapFrom(src => src.Kpi))
                 .ForMember(dest => dest.DepartmentName, opt => opt.MapFrom(src => src.Department != null ? src.Department.Name : string.Empty));
 
             // 3. من ApplicationUser إلى UserDetailsDto (للتفاصيل والـ Auth Response)

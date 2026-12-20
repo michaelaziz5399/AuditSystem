@@ -1,0 +1,187 @@
+<div class="min-h-screen bg-slate-900 flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+  <!-- Subtle ambient decorative glow -->
+  <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+  <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+  <div class="w-full max-w-md z-10">
+    <!-- Header / Brand Section -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-800/90 border border-slate-700 shadow-xl shadow-emerald-950/40 mb-4 group hover:border-emerald-500/50 transition-all duration-300">
+        <svg class="w-9 h-9 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight text-white">
+        Audit System
+      </h1>
+      <p class="mt-2 text-sm text-slate-400">
+        Sign in to access your audit portal and workspace
+      </p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="bg-slate-800/80 backdrop-blur-xl border border-slate-700/60 rounded-2xl shadow-2xl p-8 sm:p-10 transition-all">
+      <!-- Inline Error Alert -->
+      @if (errorMessage()) {
+        <div class="mb-6 p-4 rounded-xl bg-rose-950/60 border border-rose-800/70 text-rose-200 text-sm flex items-start justify-between gap-3 animate-fade-in">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+            </svg>
+            <span class="leading-snug">{{ errorMessage() }}</span>
+          </div>
+          <button
+            type="button"
+            (click)="dismissError()"
+            class="text-rose-400 hover:text-rose-200 p-1 -me-1 -mt-1 rounded-lg transition-colors"
+            title="Dismiss error"
+          >
+            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+            </svg>
+          </button>
+        </div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6">
+        <!-- Username or Employee Code Field -->
+        <div>
+          <label for="usernameOrEmployeeCode" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">
+            Username or Employee Code
+          </label>
+          <div class="relative rounded-xl shadow-sm">
+            <div class="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+              </svg>
+            </div>
+            <input
+              id="usernameOrEmployeeCode"
+              type="text"
+              formControlName="usernameOrEmployeeCode"
+              placeholder="e.g. EMP-10492 or username"
+              autocomplete="username"
+              [class.border-rose-500]="usernameControl?.invalid && (usernameControl?.touched || usernameControl?.dirty)"
+              [class.focus:ring-rose-500]="usernameControl?.invalid && (usernameControl?.touched || usernameControl?.dirty)"
+              [class.border-slate-700]="!(usernameControl?.invalid && (usernameControl?.touched || usernameControl?.dirty))"
+              [class.focus:ring-emerald-500]="!(usernameControl?.invalid && (usernameControl?.touched || usernameControl?.dirty))"
+              class="block w-full ps-11 pe-4 py-3 bg-slate-900/90 text-white placeholder-slate-500 border rounded-xl focus:outline-none focus:ring-2 focus:border-transparent transition-colors text-sm"
+            />
+          </div>
+          @if (usernameControl?.invalid && (usernameControl?.touched || usernameControl?.dirty)) {
+            <p class="mt-1.5 text-xs text-rose-400 flex items-center gap-1.5 animate-fade-in">
+              <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+              </svg>
+              <span>Username or Employee Code is required.</span>
+            </p>
+          }
+        </div>
+
+        <!-- Password Field -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-slate-300">
+              Password
+            </label>
+          </div>
+          <div class="relative rounded-xl shadow-sm">
+            <div class="absolute inset-y-0 start-0 ps-3.5 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+              </svg>
+            </div>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="••••••••••••"
+              autocomplete="current-password"
+              [class.border-rose-500]="passwordControl?.invalid && (passwordControl?.touched || passwordControl?.dirty)"
+              [class.focus:ring-rose-500]="passwordControl?.invalid && (passwordControl?.touched || passwordControl?.dirty)"
+              [class.border-slate-700]="!(passwordControl?.invalid && (passwordControl?.touched || passwordControl?.dirty))"
+              [class.focus:ring-emerald-500]="!(passwordControl?.invalid && (passwordControl?.touched || passwordControl?.dirty))"
+              class="block w-full ps-11 pe-12 py-3 bg-slate-900/90 text-white placeholder-slate-500 border rounded-xl focus:outline-none focus:ring-2 focus:border-transparent transition-colors text-sm"
+            />
+            <button
+              type="button"
+              (click)="togglePasswordVisibility()"
+              class="absolute inset-y-0 end-0 pe-3.5 flex items-center text-slate-400 hover:text-slate-200 focus:outline-none"
+              tabindex="-1"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              @if (showPassword()) {
+                <!-- Eye Off Icon -->
+                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" />
+                </svg>
+              } @else {
+                <!-- Eye Icon -->
+                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+              }
+            </button>
+          </div>
+          @if (passwordControl?.invalid && (passwordControl?.touched || passwordControl?.dirty)) {
+            <p class="mt-1.5 text-xs text-rose-400 flex items-center gap-1.5 animate-fade-in">
+              <svg class="w-3.5 h-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+              </svg>
+              <span>Password is required.</span>
+            </p>
+          }
+        </div>
+
+        <!-- Remember Me Checkbox -->
+        <div class="flex items-center justify-between">
+          <label class="relative flex items-center gap-3 cursor-pointer group">
+            <input
+              id="rememberMe"
+              type="checkbox"
+              formControlName="rememberMe"
+              class="w-4 h-4 rounded bg-slate-900 border-slate-700 text-emerald-600 focus:ring-emerald-500 focus:ring-offset-slate-900 transition cursor-pointer"
+            />
+            <span class="text-sm text-slate-300 group-hover:text-white transition-colors">
+              Remember me
+            </span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <div>
+          <button
+            type="submit"
+            [disabled]="isSubmitting()"
+            class="w-full py-3.5 px-4 bg-emerald-700 hover:bg-emerald-600 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-lg shadow-emerald-950/50 transition-all duration-200 flex items-center justify-center gap-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-slate-900 cursor-pointer"
+          >
+            @if (isSubmitting()) {
+              <!-- Loading spinner -->
+              <svg class="animate-spin -ms-1 me-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Signing in...</span>
+            } @else {
+              <span>Sign In</span>
+              <svg class="w-4 h-4 text-emerald-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+              </svg>
+            }
+          </button>
+        </div>
+      </form>
+
+      <!-- Security Notice Footer -->
+      <div class="mt-8 pt-6 border-t border-slate-700/60 text-center">
+        <p class="text-xs text-slate-500 flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4 text-emerald-400 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+          </svg>
+          Protected by Enterprise Audit Authentication Gateway
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

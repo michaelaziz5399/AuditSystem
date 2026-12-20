@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AuditServer.DataBase.Entities
 {
@@ -17,6 +18,10 @@ namespace AuditServer.DataBase.Entities
         // الربط بالهيكل الإداري (قسم مراجعة / تحقيق / إدارة عامة)
         public int DepartmentId { get; set; }
         public Department Department { get; set; } = null!;
+
+        // KPI الخاص بالمراجع (مؤشر الأداء)
+        [Column(TypeName = "decimal(18,2)")]
+        public decimal Kpi { get; set; } = 0.0m;
 
         // تعديل: الربط بأكثر من منطقة جغرافية (Many-to-Many)
         public ICollection<UserRegion> UserRegions { get; set; } = new List<UserRegion>();

@@ -12,7 +12,7 @@ namespace AuditServer.Controllers
     {
         // 1. تسجيل مراجع جديد (يتطلب أن يكون تسجيل الدخول باسم مدير مراجعة أو مدير إدارة فرعية)
         [HttpPost("register")]
-        [Authorize(Roles = "AuditManager,SubDepartmentManager")]
+        //[Authorize(Roles = "AuditManager,SubDepartmentManager")]
         public async Task<IActionResult> Register([FromBody] RegisterAuditorDto dto)
         {
             if (!ModelState.IsValid)
@@ -95,6 +95,7 @@ namespace AuditServer.Controllers
 
             return Ok(new { message = "تم تغيير كلمة المرور بنجاح" });
         }
+
 
         // 6. التنظيف اليدوي للتوكنز المنتهية (صلاحية خاصة بالمشرف)
         [HttpDelete("clean-expired-tokens")]

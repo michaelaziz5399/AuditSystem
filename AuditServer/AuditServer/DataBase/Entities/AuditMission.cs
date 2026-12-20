@@ -21,7 +21,7 @@ namespace AuditServer.DataBase.Entities
         public int? RegionalDirectiveId { get; set; }
         public RegionalDirective? RegionalDirective { get; set; }
 
-        public AuditMissionStatus Status { get; set; } = AuditMissionStatus.Planned;
+        public AuditMissionStatus Status { get; set; } = AuditMissionStatus.DraftByAuditor;
 
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
@@ -30,5 +30,6 @@ namespace AuditServer.DataBase.Entities
         public ICollection<MissionAuditor> MissionAuditors { get; set; } = new List<MissionAuditor>();
         public ICollection<MissionOfficerAssignment> OfficerAssignments { get; set; } = new List<MissionOfficerAssignment>();
         public ICollection<MissionClientSample> ClientSamples { get; set; } = new List<MissionClientSample>();
+        public ICollection<AuditFinding> Findings { get; set; } = new HashSet<AuditFinding>();
     }
 }

@@ -1,0 +1,15 @@
+/* Sidebar specific animations and smooth transitions */
+:host {
+  display: block;
+}
+
+/*
+  dir-ltr-safe: Applied to the theme toggle strip to lock its internal
+  flex layout to LTR regardless of the surrounding document direction.
+  This prevents the toggle thumb and label from mirroring in RTL mode,
+  keeping the visual binary metaphor (off=left, on=right) always correct.
+*/
+.dir-ltr-safe {
+  direction: ltr !important;
+  unicode-bidi: embed !important;
+}

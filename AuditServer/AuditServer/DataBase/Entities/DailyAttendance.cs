@@ -1,37 +1,32 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using AuditServer.DataBase.Enums;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace AuditServer.DataBase.Entities
+namespace AuditServer.DataBase.Entities;
+
+/// <summary>
+/// سجل الحضور أو الإذن اليومي للمراجع في فرع محدد (بدون انصراف أو تتبع أو ربط بمهمة)
+/// </summary>
+public class DailyAttendance
 {
-    /// <summary>
-    /// جلسة الحضور اليومي للمراجع بالفرع (Check-in/Check-out)
-    /// </summary>
-    public class DailyAttendance
-    {
-        [Key]
-        public int Id { get; set; }
+    [Key]
+    public int Id { get; set; }
 
-        [Required]
-        public string AuditorId { get; set; } = string.Empty;
-        public ApplicationUser Auditor { get; set; } = null!;
+    [Required]
+    public string AuditorId { get; set; } = string.Empty;
+    public ApplicationUser Auditor { get; set; } = null!;
 
-        public int MissionId { get; set; }
-        public AuditMission Mission { get; set; } = null!;
+    public int BranchId { get; set; }
+    public Branch Branch { get; set; } = null!;
 
-        public DateTime AttendanceDate { get; set; } = DateTime.UtcNow.Date;
-        public DateTime CheckInTime { get; set; } = DateTime.UtcNow;
-        public DateTime? CheckOutTime { get; set; }
+    public AttendanceType Type { get; set; } = AttendanceType.Attendance;
 
-        [Column(TypeName = "decimal(18,8)")]
-        public decimal CheckInLatitude { get; set; }
+    public DateTime AttendanceDate { get; set; } = DateTime.UtcNow.Date;
+    public DateTime RecordedAt { get; set; } = DateTime.UtcNow;
 
-        [Column(TypeName = "decimal(18,8)")]
-        public decimal CheckInLongitude { get; set; }
+    [Column(TypeName = "decimal(18,8)")]
+    public decimal Latitude { get; set; }
 
-        public bool IsWithinGeofence { get; set; } = true;
-        public bool IsCompleted { get; set; } = false;
-
-        // Navigation Properties
-        public ICollection<AttendanceLocationLog> LocationLogs { get; set; } = new List<AttendanceLocationLog>();
-    }
+    [Column(TypeName = "decimal(18,8)")]
+    public decimal Longitude { get; set; }
 }

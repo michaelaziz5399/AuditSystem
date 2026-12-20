@@ -1,0 +1,68 @@
+{
+  "system": {
+    "title": "Audit System",
+    "proBadge": "PRO",
+    "subtitle": "Audit & Sales Management",
+    "protectedFooter": "Protected by Enterprise Audit Authentication Gateway"
+  },
+  "auth": {
+    "welcomeGreeting": "Welcome,",
+    "defaultUser": "Micky",
+    "defaultRole": "System Admin",
+    "online": "Online",
+    "sessionActive": "Session Active & Verified",
+    "welcomeBack": "Welcome back,",
+    "welcomeDescription": "You are logged into the Audit Management Console. All system modifications, records, and access requests are actively monitored under your authenticated identity.",
+    "authStatus": "Authentication & Authorization Status",
+    "jwtLabel": "JWT Token:"
+  },
+  "nav": {
+    "mainMenu": "MAIN NAVIGATION",
+    "dashboard": "Dashboard",
+    "dashboardSub": "Overview & Metrics",
+    "invoices": "Invoices",
+    "invoicesSub": "Sales & Billing",
+    "products": "Products",
+    "productsSub": "Inventory & Stock",
+    "reports": "Reports",
+    "reportsSub": "Analytics & Audit",
+    "settings": "Settings",
+    "settingsSub": "System Preferences"
+  },
+  "theme": {
+    "darkMode": "Dark Mode",
+    "lightMode": "Light Mode",
+    "logout": "Logout",
+    "logoutEn": "Sign Out"
+  },
+  "language": {
+    "switchBadge": "عربي",
+    "current": "English"
+  },
+  "dashboard": {
+    "overview": "Overview",
+    "liveFeed": "Live Feed",
+    "serverStatus": "System Gateway",
+    "serverOnline": "Online",
+    "serverAddress": "Connected: localhost:7206",
+    "totalAuditLogs": "Total Audit Logs",
+    "totalLogsValue": "128,490",
+    "totalLogsSub": "Real-time immutable ledger",
+    "complianceRating": "Compliance Rating",
+    "complianceValue": "99.98%",
+    "complianceSub": "SOC 2 / ISO 27001 Grade",
+    "securityPolicy": "Active Security Policy",
+    "policyValue": "Strict RBAC Policy",
+    "policySub": "Bearer Auth Token Active",
+    "recentActivityTitle": "Recent System Audit Trail",
+    "recentActivitySub": "Real-time ledger events and access records across the system",
+    "table": {
+      "eventId": "Event ID",
+      "action": "Action",
+      "module": "Module",
+      "actor": "Actor",
+      "time": "Time",
+      "status": "Status"
+    }
+  }
+}

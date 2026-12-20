@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Prevent sluggish repaints across the DOM */
+html, body {
+  transition: background-color 100ms ease-in-out, color 100ms ease-in-out;
+}
+
+body {
+  @apply antialiased;
+}

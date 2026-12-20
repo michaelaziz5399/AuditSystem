@@ -20,6 +20,15 @@ namespace AuditServer.DataBase.Entities
         public int RegionId { get; set; }
         public Region Region { get; set; } = null!;
 
+        // المدير الإقليمي المسؤول عن تنفيذ هذا التكليف وقت إصداره/إسناده
+        [Required]
+        public string RegionalManagerId { get; set; } = string.Empty;
+        public ApplicationUser RegionalManager { get; set; } = null!;
+
+        // الإطار الزمني للتكليف الإقليمي
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+
         public DirectiveStatus Status { get; set; } = DirectiveStatus.Draft;
         public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
 

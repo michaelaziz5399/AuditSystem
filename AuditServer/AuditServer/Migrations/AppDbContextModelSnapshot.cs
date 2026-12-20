@@ -22,6 +22,29 @@ namespace AuditServer.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("AuditServer.DataBase.Entities.AdministrativeChecklistItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Department")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AdministrativeChecklistItems");
+                });
+
             modelBuilder.Entity("AuditServer.DataBase.Entities.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -56,6 +79,9 @@ namespace AuditServer.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<decimal>("Kpi")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -110,35 +136,6 @@ namespace AuditServer.Migrations
                     b.ToTable("Auditors", (string)null);
                 });
 
-            modelBuilder.Entity("AuditServer.DataBase.Entities.AttendanceLocationLog", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("DailyAttendanceId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Latitude")
-                        .HasPrecision(18, 8)
-                        .HasColumnType("decimal(18,8)");
-
-                    b.Property<decimal>("Longitude")
-                        .HasPrecision(18, 8)
-                        .HasColumnType("decimal(18,8)");
-
-                    b.Property<DateTime>("RecordedAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DailyAttendanceId");
-
-                    b.ToTable("AttendanceLocationLogs");
-                });
-
             modelBuilder.Entity("AuditServer.DataBase.Entities.AuditAttachment", b =>
                 {
                     b.Property<int>("Id")
@@ -147,7 +144,12 @@ namespace AuditServer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("AuditFindingId")
+                    b.Property<string>("AttachmentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int?>("AuditFindingId")
                         .HasColumnType("int");
 
                     b.Property<string>("ContentType")
@@ -165,12 +167,23 @@ namespace AuditServer.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<int>("MissionId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("UploadedByUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AuditFindingId");
+
+                    b.HasIndex("MissionId");
+
+                    b.HasIndex("UploadedByUserId");
 
                     b.ToTable("AuditAttachments");
                 });
@@ -183,32 +196,33 @@ namespace AuditServer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Category")
+                    b.Property<int?>("AlternativeOperationsOfficerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("BrokerId")
                         .HasColumnType("int");
 
                     b.Property<string>("Comment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<string>("CreatedByAuditorId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int?>("DocumentaryViolation")
-                        .HasColumnType("int");
+                    b.Property<decimal>("FinancialImpact")
+                        .HasColumnType("decimal(18,2)");
 
-                    b.Property<int?>("FieldViolation")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("FinancialViolation")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MissionClientSampleId")
+                    b.Property<int>("MissionClientSampleId")
                         .HasColumnType("int");
 
                     b.Property<int>("MissionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("OperationsOfficerId")
                         .HasColumnType("int");
 
                     b.Property<int>("Severity")
@@ -219,13 +233,36 @@ namespace AuditServer.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AlternativeOperationsOfficerId");
+
+                    b.HasIndex("ApplicationUserId");
+
+                    b.HasIndex("BrokerId");
+
                     b.HasIndex("CreatedByAuditorId");
 
                     b.HasIndex("MissionClientSampleId");
 
                     b.HasIndex("MissionId");
 
+                    b.HasIndex("OperationsOfficerId");
+
                     b.ToTable("AuditFindings");
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.AuditFindingViolation", b =>
+                {
+                    b.Property<int>("AuditFindingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ViolationId")
+                        .HasColumnType("int");
+
+                    b.HasKey("AuditFindingId", "ViolationId");
+
+                    b.HasIndex("ViolationId");
+
+                    b.ToTable("AuditFindingViolation");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.AuditMission", b =>
@@ -263,7 +300,7 @@ namespace AuditServer.Migrations
 
                     b.HasIndex("BranchId");
 
-                    b.HasIndex("RegionalDirectiveId");
+                    b.HasIndex("RegionalDirectiveId", "Status");
 
                     b.ToTable("AuditMissions");
                 });
@@ -289,7 +326,8 @@ namespace AuditServer.Migrations
 
                     b.Property<string>("Reason")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
@@ -297,13 +335,23 @@ namespace AuditServer.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.Property<int>("TargetRegionId")
+                        .HasColumnType("int");
 
-                    b.HasIndex("DelegateeId");
+                    b.HasKey("Id");
 
                     b.HasIndex("DelegatorId");
 
-                    b.ToTable("AuditorDelegations");
+                    b.HasIndex("TargetRegionId");
+
+                    b.HasIndex("Status", "StartDate", "EndDate");
+
+                    b.HasIndex("DelegateeId", "TargetRegionId", "StartDate", "EndDate");
+
+                    b.ToTable("AuditorDelegations", t =>
+                        {
+                            t.HasCheckConstraint("CK_AuditorDelegation_DateRange", "[EndDate] >= [StartDate]");
+                        });
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.Branch", b =>
@@ -379,6 +427,32 @@ namespace AuditServer.Migrations
                     b.ToTable("BranchOperationsOfficers");
                 });
 
+            modelBuilder.Entity("AuditServer.DataBase.Entities.Broker", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("Broker");
+                });
+
             modelBuilder.Entity("AuditServer.DataBase.Entities.Customer", b =>
                 {
                     b.Property<int>("Id")
@@ -429,34 +503,29 @@ namespace AuditServer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<decimal>("CheckInLatitude")
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Latitude")
                         .HasPrecision(18, 8)
                         .HasColumnType("decimal(18,8)");
 
-                    b.Property<decimal>("CheckInLongitude")
+                    b.Property<decimal>("Longitude")
                         .HasPrecision(18, 8)
                         .HasColumnType("decimal(18,8)");
 
-                    b.Property<DateTime>("CheckInTime")
+                    b.Property<DateTime>("RecordedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("CheckOutTime")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsCompleted")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsWithinGeofence")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("MissionId")
+                    b.Property<int>("Type")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MissionId");
+                    b.HasIndex("BranchId", "AttendanceDate");
 
-                    b.HasIndex("AuditorId", "AttendanceDate");
+                    b.HasIndex("AuditorId", "AttendanceDate", "Type")
+                        .IsUnique();
 
                     b.ToTable("DailyAttendances");
                 });
@@ -484,6 +553,89 @@ namespace AuditServer.Migrations
                     b.ToTable("Departments");
                 });
 
+            modelBuilder.Entity("AuditServer.DataBase.Entities.DocumentaryAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationFormComment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("AreContractsValid")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AreIdentityDocumentsValid")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ArePromissoryNotesValid")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ContractsComment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("ControlVisitReportComment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("CreatedByAuditorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("CreditStudyComment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("CreditVerificationComment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("GeneralComment")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("IdentityDocumentsComment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool>("IsApplicationFormComplete")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsControlVisitReportValid")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCreditStudyLogical")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCreditVerificationValid")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MissionClientSampleId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MissionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PromissoryNotesComment")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByAuditorId");
+
+                    b.HasIndex("MissionClientSampleId");
+
+                    b.HasIndex("MissionId", "MissionClientSampleId")
+                        .IsUnique();
+
+                    b.ToTable("DocumentaryAudits");
+                });
+
             modelBuilder.Entity("AuditServer.DataBase.Entities.Governorate", b =>
                 {
                     b.Property<int>("Id")
@@ -505,6 +657,43 @@ namespace AuditServer.Migrations
                     b.HasIndex("RegionId");
 
                     b.ToTable("Governorates");
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.MissionAdministrativeAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ChecklistItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("CreatedByAuditorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MissionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChecklistItemId");
+
+                    b.HasIndex("CreatedByAuditorId");
+
+                    b.HasIndex("MissionId", "ChecklistItemId")
+                        .IsUnique();
+
+                    b.ToTable("MissionAdministrativeAudits");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.MissionAuditor", b =>
@@ -675,11 +864,21 @@ namespace AuditServer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("IssuedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("RegionId")
                         .HasColumnType("int");
+
+                    b.Property<string>("RegionalManagerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -691,9 +890,48 @@ namespace AuditServer.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RegionId");
+                    b.HasIndex("RegionalManagerId");
 
-                    b.ToTable("RegionalDirectives");
+                    b.HasIndex("RegionId", "Status");
+
+                    b.ToTable("RegionalDirectives", t =>
+                        {
+                            t.HasCheckConstraint("CK_RegionalDirective_DateRange", "[EndDate] >= [StartDate]");
+                        });
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.TreasuryAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("ActualBalance")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("CreatedByAuditorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("MissionId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SystemBalance")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByAuditorId");
+
+                    b.HasIndex("MissionId");
+
+                    b.ToTable("TreasuryAudits");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.UserRegion", b =>
@@ -709,6 +947,37 @@ namespace AuditServer.Migrations
                     b.HasIndex("RegionId");
 
                     b.ToTable("UserRegion");
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.Violation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsBrokerRelated")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFinancial")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Violation");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -859,39 +1128,11 @@ namespace AuditServer.Migrations
                     b.Navigation("Department");
                 });
 
-            modelBuilder.Entity("AuditServer.DataBase.Entities.AttendanceLocationLog", b =>
-                {
-                    b.HasOne("AuditServer.DataBase.Entities.DailyAttendance", "DailyAttendance")
-                        .WithMany("LocationLogs")
-                        .HasForeignKey("DailyAttendanceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("DailyAttendance");
-                });
-
             modelBuilder.Entity("AuditServer.DataBase.Entities.AuditAttachment", b =>
                 {
                     b.HasOne("AuditServer.DataBase.Entities.AuditFinding", "AuditFinding")
                         .WithMany("Attachments")
                         .HasForeignKey("AuditFindingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("AuditFinding");
-                });
-
-            modelBuilder.Entity("AuditServer.DataBase.Entities.AuditFinding", b =>
-                {
-                    b.HasOne("AuditServer.DataBase.Entities.ApplicationUser", "CreatedByAuditor")
-                        .WithMany("CreatedFindings")
-                        .HasForeignKey("CreatedByAuditorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("AuditServer.DataBase.Entities.MissionClientSample", "MissionClientSample")
-                        .WithMany("Findings")
-                        .HasForeignKey("MissionClientSampleId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("AuditServer.DataBase.Entities.AuditMission", "Mission")
@@ -900,11 +1141,88 @@ namespace AuditServer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("AuditServer.DataBase.Entities.ApplicationUser", "UploadedByUser")
+                        .WithMany()
+                        .HasForeignKey("UploadedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AuditFinding");
+
+                    b.Navigation("Mission");
+
+                    b.Navigation("UploadedByUser");
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.AuditFinding", b =>
+                {
+                    b.HasOne("AuditServer.DataBase.Entities.BranchOperationsOfficer", "AlternativeOperationsOfficer")
+                        .WithMany()
+                        .HasForeignKey("AlternativeOperationsOfficerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("AuditServer.DataBase.Entities.ApplicationUser", null)
+                        .WithMany("CreatedFindings")
+                        .HasForeignKey("ApplicationUserId");
+
+                    b.HasOne("AuditServer.DataBase.Entities.Broker", "Broker")
+                        .WithMany("Findings")
+                        .HasForeignKey("BrokerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("AuditServer.DataBase.Entities.ApplicationUser", "CreatedByAuditor")
+                        .WithMany()
+                        .HasForeignKey("CreatedByAuditorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.MissionClientSample", "MissionClientSample")
+                        .WithMany("Findings")
+                        .HasForeignKey("MissionClientSampleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.AuditMission", "Mission")
+                        .WithMany("Findings")
+                        .HasForeignKey("MissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.BranchOperationsOfficer", "OperationsOfficer")
+                        .WithMany()
+                        .HasForeignKey("OperationsOfficerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("AlternativeOperationsOfficer");
+
+                    b.Navigation("Broker");
+
                     b.Navigation("CreatedByAuditor");
 
                     b.Navigation("Mission");
 
                     b.Navigation("MissionClientSample");
+
+                    b.Navigation("OperationsOfficer");
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.AuditFindingViolation", b =>
+                {
+                    b.HasOne("AuditServer.DataBase.Entities.AuditFinding", "AuditFinding")
+                        .WithMany("FindingViolations")
+                        .HasForeignKey("AuditFindingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.Violation", "Violation")
+                        .WithMany("FindingViolations")
+                        .HasForeignKey("ViolationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AuditFinding");
+
+                    b.Navigation("Violation");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.AuditMission", b =>
@@ -918,7 +1236,7 @@ namespace AuditServer.Migrations
                     b.HasOne("AuditServer.DataBase.Entities.RegionalDirective", "RegionalDirective")
                         .WithMany("Missions")
                         .HasForeignKey("RegionalDirectiveId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Branch");
 
@@ -939,9 +1257,17 @@ namespace AuditServer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("AuditServer.DataBase.Entities.Region", "TargetRegion")
+                        .WithMany()
+                        .HasForeignKey("TargetRegionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Delegatee");
 
                     b.Navigation("Delegator");
+
+                    b.Navigation("TargetRegion");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.Branch", b =>
@@ -966,6 +1292,15 @@ namespace AuditServer.Migrations
                     b.Navigation("Branch");
                 });
 
+            modelBuilder.Entity("AuditServer.DataBase.Entities.Broker", b =>
+                {
+                    b.HasOne("AuditServer.DataBase.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId");
+
+                    b.Navigation("Branch");
+                });
+
             modelBuilder.Entity("AuditServer.DataBase.Entities.Customer", b =>
                 {
                     b.HasOne("AuditServer.DataBase.Entities.BranchOperationsOfficer", "OperationsOfficer")
@@ -985,15 +1320,15 @@ namespace AuditServer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("AuditServer.DataBase.Entities.AuditMission", "Mission")
+                    b.HasOne("AuditServer.DataBase.Entities.Branch", "Branch")
                         .WithMany()
-                        .HasForeignKey("MissionId")
+                        .HasForeignKey("BranchId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Auditor");
 
-                    b.Navigation("Mission");
+                    b.Navigation("Branch");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.Department", b =>
@@ -1006,6 +1341,33 @@ namespace AuditServer.Migrations
                     b.Navigation("ParentDepartment");
                 });
 
+            modelBuilder.Entity("AuditServer.DataBase.Entities.DocumentaryAudit", b =>
+                {
+                    b.HasOne("AuditServer.DataBase.Entities.ApplicationUser", "CreatedByAuditor")
+                        .WithMany()
+                        .HasForeignKey("CreatedByAuditorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.MissionClientSample", "MissionClientSample")
+                        .WithMany()
+                        .HasForeignKey("MissionClientSampleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.AuditMission", "Mission")
+                        .WithMany()
+                        .HasForeignKey("MissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByAuditor");
+
+                    b.Navigation("Mission");
+
+                    b.Navigation("MissionClientSample");
+                });
+
             modelBuilder.Entity("AuditServer.DataBase.Entities.Governorate", b =>
                 {
                     b.HasOne("AuditServer.DataBase.Entities.Region", "Region")
@@ -1015,6 +1377,33 @@ namespace AuditServer.Migrations
                         .IsRequired();
 
                     b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.MissionAdministrativeAudit", b =>
+                {
+                    b.HasOne("AuditServer.DataBase.Entities.AdministrativeChecklistItem", "ChecklistItem")
+                        .WithMany()
+                        .HasForeignKey("ChecklistItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.ApplicationUser", "CreatedByAuditor")
+                        .WithMany()
+                        .HasForeignKey("CreatedByAuditorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.AuditMission", "Mission")
+                        .WithMany()
+                        .HasForeignKey("MissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChecklistItem");
+
+                    b.Navigation("CreatedByAuditor");
+
+                    b.Navigation("Mission");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.MissionAuditor", b =>
@@ -1108,7 +1497,34 @@ namespace AuditServer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("AuditServer.DataBase.Entities.ApplicationUser", "RegionalManager")
+                        .WithMany()
+                        .HasForeignKey("RegionalManagerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Region");
+
+                    b.Navigation("RegionalManager");
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.TreasuryAudit", b =>
+                {
+                    b.HasOne("AuditServer.DataBase.Entities.ApplicationUser", "CreatedByAuditor")
+                        .WithMany()
+                        .HasForeignKey("CreatedByAuditorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AuditServer.DataBase.Entities.AuditMission", "Mission")
+                        .WithMany()
+                        .HasForeignKey("MissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByAuditor");
+
+                    b.Navigation("Mission");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.UserRegion", b =>
@@ -1205,11 +1621,15 @@ namespace AuditServer.Migrations
             modelBuilder.Entity("AuditServer.DataBase.Entities.AuditFinding", b =>
                 {
                     b.Navigation("Attachments");
+
+                    b.Navigation("FindingViolations");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.AuditMission", b =>
                 {
                     b.Navigation("ClientSamples");
+
+                    b.Navigation("Findings");
 
                     b.Navigation("MissionAuditors");
 
@@ -1230,14 +1650,14 @@ namespace AuditServer.Migrations
                     b.Navigation("MissionAssignments");
                 });
 
+            modelBuilder.Entity("AuditServer.DataBase.Entities.Broker", b =>
+                {
+                    b.Navigation("Findings");
+                });
+
             modelBuilder.Entity("AuditServer.DataBase.Entities.Customer", b =>
                 {
                     b.Navigation("MissionSamples");
-                });
-
-            modelBuilder.Entity("AuditServer.DataBase.Entities.DailyAttendance", b =>
-                {
-                    b.Navigation("LocationLogs");
                 });
 
             modelBuilder.Entity("AuditServer.DataBase.Entities.Department", b =>
@@ -1269,6 +1689,11 @@ namespace AuditServer.Migrations
             modelBuilder.Entity("AuditServer.DataBase.Entities.RegionalDirective", b =>
                 {
                     b.Navigation("Missions");
+                });
+
+            modelBuilder.Entity("AuditServer.DataBase.Entities.Violation", b =>
+                {
+                    b.Navigation("FindingViolations");
                 });
 #pragma warning restore 612, 618
         }
